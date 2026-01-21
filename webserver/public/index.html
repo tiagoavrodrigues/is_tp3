@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log Monitor</title>
+</head>
+<link rel="stylesheet" href="/styles.css" />
+<body>
+  <h3>Live Logs</h3>
+  <p><button id="resetLogs">Reset Logs</button></p>
+  <div id="logs"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+
+  <script>
+    const logsElement = document.getElementById("logs");
+    const resetButton = document.getElementById("resetLogs");
+    const socket = io();
+
+    function append(entry) {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent =
+        `${entry.time_stamp} | ${entry.service || "-"} | ${entry.stage || "-"} | ${entry.level || "-"}` +
+        (entry.request_id ? ` | ${entry.request_id}` : "");
+
+      const message = document.createElement("div");
+      message.className = "msg";
+      message.textContent = entry.message || JSON.stringify(entry);
+
+      row.appendChild(meta);
+      row.appendChild(message);
+      logsElement.appendChild(row);
+      logsElement.scrollTop = logsElement.scrollHeight;
+    }
+
+    resetButton.addEventListener("click", () => {
+      logsElement.innerHTML = "";
+    });
+
+    socket.on("init", (history) => {
+      logsElement.innerHTML = "";
+      history.forEach(append);
+    })
+
+    socket.on("log", append);
+  </script>
+</body>
+</html>

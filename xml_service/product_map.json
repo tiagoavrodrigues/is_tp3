@@ -1,0 +1,29 @@
+{
+  "item": "Produto",
+  "root": "Produtos",
+  "schema": {
+    "Nome": "name",
+    "Links": {
+      "Imagem": "image_url",
+      "PaginaProduto": "link"
+    },
+    "Precos": {
+      "Preco": "price",
+      "PrecoLoja": "store_price"
+    },
+    "Entrega": {
+      "@Data": "delivery_date",
+      "PrevisaoTempo": {
+        "@Fonte": "weather_source",
+        "TempMax": "temp_max_c",
+        "TempMin": "temp_min_c",
+        "@Unidade": "C",
+        "@Latitude": "latitude",
+        "@Longitude": "longitude"
+      }
+    },
+    "@Categoria": "category",
+    "@Referencia": "reference",
+    "Disponibilidade": "availability"
+  }
+}

@@ -1,0 +1,8 @@
+.env
+.dockerignore
+Dockerfile
+stup.txt
+docker-compose.yml
+node_modules/
+requirements.txt
+setup.txt

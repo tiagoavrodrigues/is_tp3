@@ -1,0 +1,25 @@
+body {
+  font-family: system-ui, Arial;
+  margin: 16px;
+}
+
+#logs {
+  border: 1px solid #ddd;
+  padding: 12px;
+  height: 75vh;
+  overflow: auto;
+}
+
+.row {
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.meta {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.msg {
+  white-space: pre-wrap;
+}

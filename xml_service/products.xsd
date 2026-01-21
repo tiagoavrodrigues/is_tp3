@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="Produtos">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Produto" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Nome" type="xs:string"/>
+              <xs:element name="Links">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Imagem" type="xs:anyURI"/>
+                    <xs:element name="PaginaProduto" type="xs:anyURI"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Precos">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Preco" type="xs:decimal"/>
+                    <xs:element name="PrecoLoja" type="xs:decimal"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Entrega" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="PrevisaoTempo">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="TempMax" type="xs:decimal"/>
+                          <xs:element name="TempMin" type="xs:decimal"/>
+                        </xs:sequence>
+                        <xs:attribute name="Fonte" type="xs:string" use="required"/>
+                        <xs:attribute name="Latitude" type="xs:decimal" use="required"/>
+                        <xs:attribute name="Longitude" type="xs:decimal" use="required"/>
+                        <xs:attribute name="Unidade" type="xs:string" use="required"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="Data" type="xs:date" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Disponibilidade" type="xs:string"/>
+            </xs:sequence>
+            <xs:attribute name="Referencia" type="xs:string" use="required"/>
+            <xs:attribute name="Categoria" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

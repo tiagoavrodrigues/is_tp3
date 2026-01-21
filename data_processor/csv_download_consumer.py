@@ -1,0 +1,66 @@
+import os
+import modules.supabase_storage as bucket
+import pika as pikachu
+import json
+import modules.webhook_api as webhook
+from dotenv import load_dotenv
+
+load_dotenv()
+
+QUEUE: str = 'csv.uploaded'
+REQUEST_QUEUE: str = 'csv.downloaded'
+AMQ_HOST: str = os.getenv('AMQ_HOST')
+
+SERVICE: str = 'FILE DOWNLOADER'
+STAGE: str = 'DOWNLOAD'
+
+connection_parameters = pikachu.ConnectionParameters(host=AMQ_HOST)
+connection = pikachu.BlockingConnection(parameters=connection_parameters)
+channel = connection.channel()
+
+channel.queue_declare(queue=QUEUE, durable=True)
+channel.basic_qos(prefetch_count=1)
+
+print(f"[*] Waiting for messages on {QUEUE}. CTRL+C to exit")
+
+def callback(ch, method, properties, body):
+  try:
+    message = json.loads(body.decode())
+    print(f" [x] received: {message}")
+
+    remote_path = message["remote_path"]
+    request_id = message.get("request_id")
+
+    local_path = f"products.csv"
+
+    bucket.download_csv(remote_path=remote_path, local_path=local_path)
+
+    message = {
+      "file_path": local_path,
+      "request_id": request_id,
+    }
+
+    ch.basic_publish(
+      exchange='',
+      routing_key=REQUEST_QUEUE,
+      body=json.dumps(message).encode(),
+      properties=pikachu.BasicProperties(delivery_mode=2)
+    )
+
+    print(f" [x] Process job sent: {message}")
+    webhook.post(request_id=request_id, service=SERVICE, stage=STAGE , level="INFO", message=f"FILE DOWLOADED FROM BUCKET: {local_path}")
+    ch.basic_ack(delivery_tag=method.delivery_tag)
+
+
+  except Exception as error:
+    print(f"error: {error}")
+    webhook.post(request_id=request_id, service=SERVICE, stage=STAGE , level="ERROR", message=str(error))
+    ch.basic_nack(
+      delivery_tag=method.delivery_tag,
+      requeue=True)
+    
+channel.basic_consume(
+  queue=QUEUE,
+  on_message_callback=callback, auto_ack=False)
+
+channel.start_consuming()
