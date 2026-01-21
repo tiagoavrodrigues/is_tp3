@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+.git/
+.gitignore
+node_modules/
+.dockerignore
+Dockerfile
+requirements.txt

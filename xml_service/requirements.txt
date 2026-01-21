@@ -1,0 +1,6 @@
+pika
+dotenv
+supabase
+lxml
+requests
+flask
